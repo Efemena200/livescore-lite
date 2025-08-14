@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiveScore Lite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>⚡ LiveScore Lite</h1>
+    <div class="date-tabs">
+      <button data-date="today" class="active">Today</button>
+    </div>
+    <div class="sport-tabs">
+      <button data-sport="football" class="active">⚽ Football</button>
+      <button data-sport="basketball">🏀 Basketball</button>
+      <button data-sport="tennis">🎾 Tennis</button>
+    </div>
+  </header>
+
+  <main>
+    <button id="refresh-btn">🔄 Refresh Now</button>
+    <div id="matches-list">
+      <p>Loading matches...</p>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="/terms">Terms</a> | <a href="/privacy">Privacy</a></p>
+    <p>&copy; 2025 LiveScore Lite</p>
+    <p><small>Gambling can be addictive. Play responsibly. 18+</small></p>
+  </footer>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

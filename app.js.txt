@@ -1,0 +1,59 @@
+// Connect to your live server
+const socket = io("https://your-username.onrender.com"); // ← Replace with your Render URL later
+
+const matchesList = document.getElementById("matches-list");
+
+// Simulate first load
+fetch("/api/matches")
+  .then(r => r.json())
+  .then(data => renderMatches(data))
+  .catch(() => matchesList.innerHTML = "<p>Failed to load. Click 'Refresh'.</p>");
+
+// Listen for live updates
+socket.on("score-update", (matches) => {
+  renderMatches(matches);
+});
+
+document.getElementById("refresh-btn").onclick = () => {
+  fetch("/api/matches")
+    .then(r => r.json())
+    .then(data => renderMatches(data));
+};
+
+function renderMatches(matches) {
+  if (!matches || matches.length === 0) {
+    matchesList.innerHTML = "<p>No matches today.</p>";
+    return;
+  }
+
+  // Group by league
+  const grouped = {};
+  matches.forEach(m => {
+    const league = m.league?.name || "Unknown Competition";
+    const country = m.country || "World";
+    const key = `${country}: ${league}`;
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(m);
+  });
+
+  let html = "";
+  for (const [comp, games] of Object.entries(grouped)) {
+    html += `<div class="competition-header">${comp}</div>`;
+    games.forEach(m => {
+      const time = m.status?.elapsed ? `${m.status.elapsed}'` : m.status?.short || "—";
+      const score = m.score?.fulltime ? 
+        `${m.score.fulltime.home} - ${m.score.fulltime.away}` : 
+        `${m.score?.halftime?.home || 0} - ${m.score?.halftime?.away || 0}`;
+
+      const isLive = m.status?.short === "LIVE";
+      html += `
+        <div class="match-row ${isLive ? 'live' : ''}">
+          <div>${time}</div>
+          <div>${m.teams?.home?.name} vs ${m.teams?.away?.name}</div>
+          <div class="score">${score}</div>
+        </div>
+      `;
+    });
+  }
+  matchesList.innerHTML = html;
+}
